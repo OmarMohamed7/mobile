@@ -13,7 +13,8 @@ const CV_FLUTTER = {
       { name: "Data Science Internship", where: "ALX", when: "Jun 2023 - Sep 2024" }
     ]
   },
-  contact: SITE.contact,
+  /* the Flutter CV points at the mobile portfolio instead of listing every store link */
+  contact: { ...SITE.contact, site: "https://omarmohamed7.github.io/mobile/" },
   cvFile: "Omar-Mohamed-Flutter-Developer.pdf",
 
   /* ---- used only by mobile.html (the mobile portfolio) ---- */
@@ -26,6 +27,14 @@ const CV_FLUTTER = {
       text: "Subscriptions, class booking, e-commerce over GraphQL, chat and payments, built end to end.",
       tags: ["Flutter", "GraphQL", "Payments"],
       play: "https://play.google.com/store/apps/details?id=com.shelterTech.la7", ios: "https://apps.apple.com/us/app/la7/id6692622061" },
+    { name: "PT Finder", kind: "Fitness", tint: "#0FB5BA",
+      text: "Connects people with certified personal trainers: searchable trainer profiles, locations and contact.",
+      tags: ["Flutter"],
+      play: "https://play.google.com/store/apps/details?id=com.shelterTech.ptfinder", ios: "https://apps.apple.com/us/app/pt-finder/id6739170257" },
+    { name: "PT Finder Trainer", kind: "Fitness", tint: "#2E7DF6",
+      text: "The trainer side of the same product: trainers build profiles with their specialties, activities, photos and videos.",
+      tags: ["Flutter"],
+      play: "https://play.google.com/store/apps/details?id=com.sheltertech.ptfinder.trainer.trainerptfinder", ios: "https://apps.apple.com/us/app/pt-finder-trainer/id6751919697" },
     { name: "ABSI", kind: "Security", tint: "#1FA971",
       text: "Secure file sharing. Flutter platform channels connect the app to native code for AES encryption.",
       tags: ["Flutter", "Platform channels", "AES"],
@@ -108,23 +117,17 @@ const CV_FLUTTER = {
       when: "May 2021 - Dec 2024",
       points: [
         "Contributed to the Centralized Traffic Violations System, streamlining operations for government projects.",
-        "Handled app store submissions for multiple applications.",
         "Led a team of 3 engineers: mentored them, ran code reviews and owned delivery from requirements to release.",
         "Integrated native Android and iOS services to improve performance.",
         "Ran weekly knowledge-sharing sessions on Clean Architecture and TDD, improving team test coverage.",
         "Built the LA7 Fitness app with subscriptions, classes, e-commerce (GraphQL), chat and payments.",
+        "Built PT Finder as a two-app product: a client app for finding certified personal trainers and a trainer app for building profiles and reaching trainees.",
         "Built the ABSI secure file-sharing app using Flutter platform channels and AES encryption.",
-        "Built the Wee In event management app with ticket tracking and attendee analytics."
+        "Built the Wee In event management app with ticket tracking and attendee analytics.",
+        "Shipped LA7 Fitness, PT Finder, PT Finder Trainer, ABSI and Wee In to Google Play and the App Store."
       ],
-      links: [
-        { label: "LA7 on Google Play", url: "https://play.google.com/store/apps/details?id=com.shelterTech.la7" },
-        { label: "LA7 on App Store", url: "https://apps.apple.com/us/app/la7/id6692622061" },
-        { label: "ABSI on Google Play", url: "https://play.google.com/store/apps/details?id=com.sheltertech.absi2" },
-        { label: "ABSI on App Store", url: "https://apps.apple.com/us/app/absi/id6670169968" },
-        { label: "Wee In on Google Play", url: "https://play.google.com/store/apps/details?id=com.shelterTechnology.weeIn" },
-        { label: "Wee In on App Store", url: "https://apps.apple.com/us/app/wee-in/id6670319006" }
-      ]
-    },
+      cvLinks: [{ label: "All apps and store links", url: "https://omarmohamed7.github.io/mobile/" }],
+          },
     {
       role: "Software Developer",
       org: "Override Startup Software House",

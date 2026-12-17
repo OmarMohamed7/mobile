@@ -92,10 +92,8 @@ h1 span:nth-child(3) b{animation-delay:.18s}
 .phone{--half:min(62vw,268px);--u:calc(var(--half)*.0093);--k:1;position:relative;
   width:var(--half);height:calc(var(--half)*1.84);
   transform:scale(var(--k));transform-style:preserve-3d;perspective:1300px;
-  transition:width .9s cubic-bezier(.62,.02,.2,1),transform .9s cubic-bezier(.62,.02,.2,1);
-  animation:phonein 1s .15s cubic-bezier(.2,.85,.2,1) backwards}
+  transition:width .9s cubic-bezier(.62,.02,.2,1),transform .9s cubic-bezier(.62,.02,.2,1)}
 .phone.open{width:calc(var(--half)*2);--k:.68}
-@keyframes phonein{from{opacity:0;transform:translateY(46px) scale(.96)}}
 .pane{position:absolute;top:0;width:var(--half);height:100%;padding:calc(var(--u)*3.6);background:#0B1117;
   box-shadow:var(--shadow),inset 0 0 0 1.5px #25323C;
   transition:transform .9s cubic-bezier(.62,.02,.2,1),border-radius .6s,padding .6s}
@@ -443,7 +441,7 @@ footer a{color:var(--ink)}
 
       <div class="stage" id="stage" aria-label="Sketch of a foldable phone running three screens">
         <div class="ripples" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="phone" id="phone" aria-hidden="true">
+        <div class="phone open" id="phone" aria-hidden="true">
           <div class="pane l"><div class="screen"><div class="screens" id="screens">
 
             <!-- 1 CV: one scrolling column folded, two columns open -->
@@ -548,9 +546,9 @@ footer a{color:var(--ink)}
             <button type="button" aria-label="Offers screen"></button>
             <button type="button" aria-label="Payment screen"></button>
           </div>
-          <button class="foldbtn" id="fold" type="button" aria-pressed="false">
+          <button class="foldbtn" id="fold" type="button" aria-pressed="true">
             <svg viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="16" rx="2" class="hinge"/><rect x="13" y="4" width="8" height="16" rx="2"/></svg>
-            <span id="foldlabel">Unfold</span>
+            <span id="foldlabel">Fold</span>
           </button>
         </div>
       </div>
@@ -633,7 +631,7 @@ $("#cv").href = D.cvFile;
 const metrics = [
   { to: 1, pre: "", suf: "M+", label: "Tameeni downloads" },
   { to: 40, pre: "-", suf: "%", label: "crash rate after fixes at Rasan" },
-  { to: 10, pre: "", suf: "+", label: "production apps shipped, 4 public in the stores" },
+  { to: 10, pre: "", suf: "+", label: "production apps shipped, 6 public in the stores" },
   { to: 5, pre: "", suf: "+", label: "years building mobile apps" }
 ];
 $("#metrics").innerHTML = metrics.map(m => `<div class="metric"><b data-to="${m.to}" data-pre="${m.pre}" data-suf="${m.suf}">${m.pre}${m.to}${m.suf}</b><span>${esc(m.label)}</span></div>`).join("");
@@ -727,7 +725,7 @@ function tlUpdate(){
   tl.style.setProperty("--p", RM ? 1 : p.toFixed(3));
 }
 addEventListener("scroll", () => { if (!tlTick) { tlTick = true; requestAnimationFrame(tlUpdate); } }, { passive: true });
-addEventListener("resize", tlUpdate);
+addEventListener("resize", () => { tlUpdate(); syncMirror(); });
 tlUpdate();
 
 /* ---------- hero phone: three screens ---------- */
@@ -739,7 +737,7 @@ const step = () => scroller.clientWidth * (open ? 2 : 1);
 const syncMirror = () => { mirror.scrollLeft = scroller.scrollLeft + (open ? scroller.clientWidth : 0); };
 let idx = 0, userTouched = false, heroVisible = true;
 const phone = $("#phone"), foldBtn = $("#fold"), foldLabel = $("#foldlabel");
-let open = false, foldTouched = false, autoFold = false;
+let open = true;
 function setFold(v){
   open = v;
   phone.classList.toggle("open", v);
@@ -747,7 +745,7 @@ function setFold(v){
   foldLabel.textContent = v ? "Fold" : "Unfold";
   syncMirror();
 }
-foldBtn.onclick = () => { foldTouched = true; setFold(!open); };
+foldBtn.onclick = () => setFold(!open);
 $$(".cv-dl").forEach(el => el.onclick = () => {
   const a = document.createElement("a");
   a.href = D.cvFile; a.download = ""; document.body.appendChild(a); a.click(); a.remove();
@@ -773,14 +771,16 @@ dots.forEach((d, k) => d.onclick = () => { userTouched = true; scroller.scrollTo
 ["pointerdown", "touchstart", "wheel", "keydown"].forEach(ev => scroller.addEventListener(ev, () => { userTouched = true; }, { passive: true }));
 new IntersectionObserver(es => {
   heroVisible = es[0].isIntersecting;
-  /* the device opens itself once, the first time it is seen */
-  if (heroVisible && !autoFold && !RM) { autoFold = true; setTimeout(() => { if (!foldTouched) setFold(true); }, 1700); }
 }, { threshold: .25 }).observe(phone);
 if (!RM) setInterval(() => {
   if (userTouched || !heroVisible || document.hidden) return;
   const n = (idx + 1) % scrs.length;
   scroller.scrollTo({ left: n * step(), behavior: "smooth" });
 }, 7000);
+
+/* the device starts open, so line the second half up before the first paint */
+syncMirror();
+addEventListener("load", syncMirror);
 
 /* ---------- screen 1: the car follows the route, then the chat answers ---------- */
 /* both halves hold a copy of the ride screen, so every step updates them together */
