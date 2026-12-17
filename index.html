@@ -83,7 +83,7 @@ h1 span:nth-child(3) b{animation-delay:.18s}
 @keyframes fadeup{from{opacity:0;transform:translateY(14px)}}
 
 /* stage: phone + location ripples */
-.stage{position:relative;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;padding:6px 0 6px}
+.stage{position:relative;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;padding:6px 0 6px}
 .ripples{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:0}
 .ripples i{position:absolute;left:-130px;top:-130px;width:260px;height:260px;border-radius:50%;border:1px solid var(--route);opacity:0;animation:ripple 7s linear infinite}
 .ripples i:nth-child(2){animation-delay:2.33s}.ripples i:nth-child(3){animation-delay:4.66s}
@@ -92,8 +92,8 @@ h1 span:nth-child(3) b{animation-delay:.18s}
 .phone{--half:min(62vw,268px);--u:calc(var(--half)*.0093);--k:1;position:relative;
   width:var(--half);height:calc(var(--half)*1.84);
   transform:scale(var(--k));transform-style:preserve-3d;perspective:1300px;
-  transition:width .9s cubic-bezier(.62,.02,.2,1),transform .9s cubic-bezier(.62,.02,.2,1)}
-.phone.open{width:calc(var(--half)*2);--k:.68}
+  transition:width .9s cubic-bezier(.62,.02,.2,1),transform .9s cubic-bezier(.62,.02,.2,1),margin .9s cubic-bezier(.62,.02,.2,1)}
+.phone.open{width:calc(var(--half)*2);--k:.68;margin:calc(var(--half) * -.92 * (1 - var(--k))) 0}
 .pane{position:absolute;top:0;width:var(--half);height:100%;padding:calc(var(--u)*3.6);background:#0B1117;
   box-shadow:var(--shadow),inset 0 0 0 1.5px #25323C;
   transition:transform .9s cubic-bezier(.62,.02,.2,1),border-radius .6s,padding .6s}
@@ -205,7 +205,7 @@ h1 span:nth-child(3) b{animation-delay:.18s}
 .xrow:last-of-type i:last-child{height:calc(var(--u)*3.6);background:#101820}
 .xlock{margin-top:auto;text-align:center;font-size:calc(var(--u)*3);color:#5B6B76}
 
-.ctrls{display:flex;align-items:center;gap:14px;margin-top:16px}
+.ctrls{display:flex;align-items:center;gap:14px;margin-top:14px}
 .foldbtn{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);font-size:.82rem;font-weight:700;cursor:pointer;transition:transform .18s}
 .foldbtn:active{transform:scale(.94)}
 .foldbtn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linejoin:round}
@@ -298,6 +298,7 @@ section{padding:72px 0 0}
 .app h3{font-size:1.7rem;margin:2px 0 8px}
 .app p{margin:0;color:var(--mute);font-size:.96rem}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none}
+.tags:empty{display:none}
 .tags li{padding:4px 11px;border-radius:99px;background:var(--surface2);font-size:.78rem;font-weight:600}
 .stores{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto;padding-top:20px}
 .stores a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:14px;background:var(--ink);color:var(--bg);font-weight:700;font-size:.9rem;text-decoration:none;transition:transform .18s}
@@ -399,6 +400,33 @@ footer a{color:var(--ink)}
   .contact{grid-template-columns:1fr 1fr}
   .contact .btn{grid-column:1 / -1}
 }
+/* ---------- motion on scroll ----------
+   Everything below is gated on [data-anim], which the script adds only when it can
+   drive it, so nothing is ever left hidden. Transform and opacity only. */
+[data-anim] .sh h2 .mask{display:block;overflow:hidden;padding-bottom:.08em}
+[data-anim] .sh h2 b{display:block;font-weight:inherit;transform:translateY(105%);transition:transform .75s cubic-bezier(.2,.85,.2,1)}
+[data-anim] .sh.in h2 b{transform:none}
+[data-anim] .sh p{opacity:0;transform:translateY(10px);transition:opacity .55s .12s,transform .55s .12s}
+[data-anim] .sh.in p{opacity:1;transform:none}
+/* app icons land one after another, the way icons settle on a home screen */
+[data-anim] .app .ico{opacity:0;transform:scale(.62);transition:opacity .3s,transform .5s cubic-bezier(.2,.9,.3,1.5);transition-delay:calc(var(--i) * 70ms)}
+[data-anim] .rail.in .app .ico{opacity:1;transform:none}
+[data-anim] .app .tags li{opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s;transition-delay:calc(var(--i) * 70ms + 180ms)}
+[data-anim] .rail.in .app .tags li{opacity:1;transform:none}
+/* the rule down the side of a card draws itself */
+[data-anim] .card::before{transform:scaleY(0);transform-origin:top;transition:transform .6s cubic-bezier(.2,.85,.2,1);transition-delay:calc(var(--i) * 80ms)}
+[data-anim] .card.in::before{transform:none}
+[data-anim] .card{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .55s cubic-bezier(.2,.85,.2,1);transition-delay:calc(var(--i) * 80ms)}
+[data-anim] .card.in{opacity:1;transform:none}
+/* a job lights up as the career line reaches it */
+[data-anim] #timeline .tl::before{border-color:var(--line);transform:scale(.72);transition:border-color .4s,transform .4s cubic-bezier(.2,.9,.3,1.5)}
+[data-anim] #timeline .tl.lit::before{border-color:var(--route);transform:none}
+/* touch feedback */
+.app{transition:transform .25s}
+.app:active{transform:scale(.985)}
+.row svg{transition:transform .25s}
+.row:hover svg,.row:active svg{transform:translateX(3px)}
+
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none!important;transition:none!important}
@@ -636,8 +664,8 @@ const metrics = [
 ];
 $("#metrics").innerHTML = metrics.map(m => `<div class="metric"><b data-to="${m.to}" data-pre="${m.pre}" data-suf="${m.suf}">${m.pre}${m.to}${m.suf}</b><span>${esc(m.label)}</span></div>`).join("");
 
-$("#rail").innerHTML = D.apps.map(a => `
-  <article class="app" style="--t:${a.tint}">
+$("#rail").innerHTML = D.apps.map((a, i) => `
+  <article class="app" style="--t:${a.tint};--i:${i}">
     <span class="ico" aria-hidden="true">${esc(a.name[0])}</span>
     <p class="kind">${esc(a.kind)}</p>
     <h3>${esc(a.name)}</h3>
@@ -649,8 +677,8 @@ $("#rail").innerHTML = D.apps.map(a => `
     </div>
   </article>`).join("");
 
-$("#dec").innerHTML = D.decisions.map(d => `
-  <article class="card">
+$("#dec").innerHTML = D.decisions.map((d, i) => `
+  <article class="card" style="--i:${i}">
     <p class="where">${esc(d.where)}</p>
     <h3>${esc(d.title)}</h3>
     <p>${esc(d.text)}</p>
@@ -658,8 +686,8 @@ $("#dec").innerHTML = D.decisions.map(d => `
   </article>`).join("");
 
 /* only projects with public code get a card here; the trading platform is covered under "How I build" */
-$("#projects").innerHTML = D.projects.filter(p => p.repo).map(p => `
-  <article class="card">
+$("#projects").innerHTML = D.projects.filter(p => p.repo).map((p, i) => `
+  <article class="card" style="--i:${i}">
     <p class="where">${esc(p.stack.slice(0, 4).join(" · "))}</p>
     <h3>${esc(p.title)}</h3>
     <p>${esc(p.cv[0])}</p>
@@ -691,6 +719,26 @@ const rows = [
 $("#contactbox").innerHTML = rows.map(r => `<a class="row" href="${esc(r.h)}"${r.ext ? ' target="_blank" rel="noopener"' : ""}><span><small>${r.k}</small><strong>${esc(r.v)}</strong></span>${r.i}</a>`).join("")
   + `<a class="btn primary" href="${esc(D.cvFile)}" download><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>Download CV (PDF)</a>`;
 
+/* ---------- motion on scroll ----------
+   Driven from the scroll handler rather than an observer, so a jump straight to an
+   anchor can never leave a section stuck in its hidden state. */
+let revealEls = [];
+if (!RM) {
+  /* the heading slides up out of a mask, the way the hero headline does */
+  $$(".sh h2").forEach(el => { el.innerHTML = `<span class="mask"><b>${esc(el.textContent)}</b></span>`; });
+  document.documentElement.setAttribute("data-anim", "");
+  revealEls = $$(".sh, #rail, .card");
+}
+function revealPass(){
+  if (!revealEls.length) return;
+  const line = innerHeight * .88;
+  revealEls = revealEls.filter(el => {
+    if (el.getBoundingClientRect().top > line) return true;
+    el.classList.add("in");
+    return false;
+  });
+}
+
 /* ---------- active tab follows the scroll ---------- */
 const tabs = $$("[data-tab]").filter(el => el.matches(".tab, #topnav a"));
 const secs = $$("main section[data-tab]");
@@ -716,13 +764,17 @@ if (!RM) {
 }
 
 /* ---------- career line draws as you scroll ---------- */
-const tl = $("#timeline");
+const tl = $("#timeline"), tlItems = $$(".tl", tl);
 let tlTick = false;
 function tlUpdate(){
   tlTick = false;
   const r = tl.getBoundingClientRect(), vh = innerHeight;
   const p = Math.max(0, Math.min(1, (vh * .62 - r.top) / r.height));
   tl.style.setProperty("--p", RM ? 1 : p.toFixed(3));
+  /* each job lights up once the drawn line has passed its dot */
+  const end = 10 + p * (tl.clientHeight - 20);
+  tlItems.forEach(li => li.classList.toggle("lit", RM || li.offsetTop + 29 <= end));
+  revealPass();
 }
 addEventListener("scroll", () => { if (!tlTick) { tlTick = true; requestAnimationFrame(tlUpdate); } }, { passive: true });
 addEventListener("resize", () => { tlUpdate(); syncMirror(); });
